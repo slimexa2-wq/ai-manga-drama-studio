@@ -4,12 +4,15 @@ Multi-Role Voiceover + SFX Waveform Mixer (`SFXMixer`), Dynamic Video Clip Synth
 and Full Episode Compositor (`episode_final.mp4`).
 """
 
+import logging
 import math
 import os
 import random
 import shutil
 import subprocess
 from typing import Dict, Any, List, Tuple, Optional
+
+logger = logging.getLogger(__name__)
 
 from PIL import Image, ImageDraw, ImageFont
 from .sfx_mixer import SFXMixer
@@ -280,8 +283,8 @@ def concatenate_episode_mp4(shot_mp4s: List[str], out_episode_mp4: str) -> str:
         if os.path.exists(list_file):
             try:
                 os.remove(list_file)
-            except OSError:
-                pass
+            except OSError as exc:
+                logger.debug("Failed to remove concat list %s: %s", list_file, exc)
     return out_episode_mp4
 
 

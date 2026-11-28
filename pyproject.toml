@@ -1,0 +1,6 @@
+[project]
+name = "ai-manga-drama-studio"
+version = "1.0.0"
+description = "AI 漫剧分镜、多角色配音、9:16 竖屏成片与剪映工程包生成工作台"
+requires-python = ">=3.10"
+dependencies = []

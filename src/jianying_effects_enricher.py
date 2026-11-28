@@ -1,6 +1,9 @@
 import json
+import logging
 import uuid
 from typing import Dict, Any
+
+logger = logging.getLogger(__name__)
 
 def enrich_draft_content(draft_content: Dict[str, Any], storyboard: Dict[str, Any]) -> Dict[str, Any]:
     """
@@ -22,8 +25,8 @@ def enrich_draft_content(draft_content: Dict[str, Any], storyboard: Dict[str, An
                             "name": "高亮花字",
                             "type": "outline_glow",
                         }]
-                except json.JSONDecodeError:
-                    pass
+                except json.JSONDecodeError as exc:
+                    logger.debug("Skipping non-JSON text material content: %s", exc)
 
     # Ensure required material categories exist
     draft_content.setdefault("materials", {})

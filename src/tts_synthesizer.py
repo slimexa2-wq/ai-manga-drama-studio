@@ -3,6 +3,7 @@ Multi-Role Emotional TTS Synthesizer with macOS Neural Voice (`say` + `ffmpeg`)
 and Zero-Dependency Offline WAV Fallback.
 """
 
+import logging
 import math
 import os
 import shutil
@@ -11,6 +12,8 @@ import subprocess
 import tempfile
 import wave
 from typing import Dict, Any
+
+logger = logging.getLogger(__name__)
 
 FFMPEG_BIN = shutil.which("ffmpeg") or "/Users/wangmini/.local/bin/ffmpeg"
 SAY_BIN = "/usr/bin/say" if os.path.exists("/usr/bin/say") else shutil.which("say")
@@ -97,8 +100,8 @@ def _wav_duration_ms(filepath: str) -> int:
             rate = wf.getframerate()
             if rate > 0:
                 return max(1200, int((frames / float(rate)) * 1000))
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.debug("Failed to probe WAV duration for %s: %s", filepath, exc)
     return 3500
 
 
@@ -131,14 +134,14 @@ def synthesize_audio(text: str, voice_id: str, emotion: str, speaker: str, filep
                 res_ff = subprocess.run(cmd_ff, capture_output=True, timeout=15)
                 if res_ff.returncode == 0 and os.path.exists(filepath) and os.path.getsize(filepath) > 500:
                     return _wav_duration_ms(filepath)
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.warning("macOS TTS synthesis failed, falling back to offline WAV: %s", exc)
         finally:
             if tmp_aiff and os.path.exists(tmp_aiff):
                 try:
                     os.remove(tmp_aiff)
-                except OSError:
-                    pass
+                except OSError as exc:
+                    logger.debug("Failed to remove temp AIFF %s: %s", tmp_aiff, exc)
 
     est_sec = max(3.2, min(6.5, len(clean_text) / 4.2 + 0.8))
     duration_ms = int(est_sec * 1000)
